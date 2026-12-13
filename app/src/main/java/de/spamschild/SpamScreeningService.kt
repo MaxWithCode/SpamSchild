@@ -1,31 +1,31 @@
 package de.spamschild
 
+import android.os.Build
 import android.telecom.Call
 import android.telecom.CallScreeningService
 
 class SpamScreeningService : CallScreeningService() {
 
     override fun onScreenCall(callDetails: Call.Details) {
-        // Nur eingehende Anrufe prüfen
-        if (callDetails.callDirection != Call.Details.DIRECTION_INCOMING) {
-            respondToCall(callDetails, CallResponse.Builder().build())
-            return
-        }
+        val builder = CallResponse.Builder()
+        try {
+            if (callDetails.callDirection == Call.Details.DIRECTION_INCOMING) {
+                val number = callDetails.handle?.schemeSpecificPart ?: ""
+                // STIR/SHAKEN: Status 2 = Prüfung fehlgeschlagen (Android 11+)
+                val failed = Build.VERSION.SDK_INT >= 30 && callDetails.callerNumberVerificationStatus == 2
+                val store = Store(this)
+                val r = store.evaluate(number, failed)
+                store.logCall(if (number.isEmpty()) "" else Store.normalize(number), r.verdict, r.reason)
 
-        val number = callDetails.handle?.schemeSpecificPart ?: ""
-        val store = Store(this)
-        val reason = store.checkNumber(number)
-
-        val response = if (reason != null) {
-            store.log(Store.normalize(number), reason)
-            CallResponse.Builder()
-                .setDisallowCall(true)
-                .setRejectCall(true)
-                .setSkipNotification(true)
-                .build()
-        } else {
-            CallResponse.Builder().build()
+                if (r.verdict == Verdict.BLOCK) {
+                    builder.setDisallowCall(true).setRejectCall(true).setSkipNotification(true)
+                } else if (r.verdict == Verdict.UNSURE && store.silenceUnsure) {
+                    builder.setSilenceCall(true)
+                }
+            }
+        } catch (e: Exception) {
+            // Im Zweifel Anruf durchlassen
         }
-        respondToCall(callDetails, response)
+        respondToCall(callDetails, builder.build())
     }
 }

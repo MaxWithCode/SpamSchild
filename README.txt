@@ -1,12 +1,7 @@
-SpamSchild v3
+SpamSchild v4 (Retro-Pixel)
 
-OPTION A – APK ohne Android Studio (GitHub, kostenlos):
-1. Auf github.com ein neues Repository anlegen (privat reicht).
-2. Den kompletten Inhalt dieses Ordners hochladen (inkl. dem versteckten Ordner .github).
-3. Im Repository oben "Actions" -> "Build APK" -> "Run workflow".
-4. Nach ca. 3-5 Minuten im fertigen Lauf unter "Artifacts" die Datei SpamSchild-APK herunterladen,
-   entpacken, die .apk aufs Handy kopieren und installieren.
+APK bauen: siehe Anleitung im Chat (GitHub Actions) oder Android Studio -> Build APK(s).
+WICHTIG beim Update: Die alte App vorher deinstallieren (jede Cloud-Version ist anders signiert).
 
-OPTION B – Android Studio: Ordner öffnen -> Build -> Build APK(s).
-
-Danach: App öffnen -> "Als Anruffilter aktivieren" -> "Jetzt aktualisieren". Täglich automatisch.
+Schrift: "Press Start 2P" von CodeMan38 (SIL Open Font License 1.1), liegt unter app/src/main/assets/pixel.ttf.
+Falls die Schrift fehlt, nutzt die App automatisch eine Monospace-Schrift.
